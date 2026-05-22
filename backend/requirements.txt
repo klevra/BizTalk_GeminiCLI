@@ -1,6 +1,4 @@
-fastapi
-uvicorn
-langchain
-langchain-upstage
-python-dotenv
-pydantic
+fastapi==0.115.13
+uvicorn==0.47.0
+openai==2.38.0
+python-dotenv==1.2.2
