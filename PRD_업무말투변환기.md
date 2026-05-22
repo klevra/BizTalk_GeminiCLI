@@ -83,23 +83,23 @@ AI도 사람도 "끝"의 기준이 명확해야 헤매지 않습니다. 기준 �
 
 ### 백엔드
 
-- [ ] FastAPI 서버가 로컬에서 정상 실행된다 (`uvicorn main:app`)
-- [ ] Health Check 기능이 존재해야 한다
-- [ ] `POST /api/convert` 엔드포인트가 존재한다
-- [ ] Upstage Solar-Pro API 호출이 정상 작동한다
-- [ ] 수신 대상(4종)에 따라 다른 프롬프트가 적용된다
-- [ ] CORS 설정이 되어 있어 프론트엔드에서 호출 가능하다
-- [ ] `.env` 파일로 API 키를 관리하고, `.gitignore`에 등록되어 있다
-- [ ] FastAPI 서버에 Static Page(`index.html`) 라우팅 기능이 있어야 한다.
+- [x] FastAPI 서버가 로컬에서 정상 실행된다 (`uvicorn main:app`)
+- [x] Health Check 기능이 존재해야 한다
+- [x] `POST /api/convert` 엔드포인트가 존재한다
+- [x] Upstage Solar-Pro API 호출이 정상 작동한다
+- [x] 수신 대상(4종)에 따라 다른 프롬프트가 적용된다
+- [x] CORS 설정이 되어 있어 프론트엔드에서 호출 가능하다
+- [x] `.env` 파일로 API 키를 관리하고, `.gitignore`에 등록되어 있다
+- [x] FastAPI 서버에 Static Page(`index.html`) 라우팅 기능이 있어야 한다.
 
 ### 프론트엔드
 
-- [ ] 텍스트 입력창이 있다
-- [ ] 수신 대상 선택 버튼이 있다 (4종)
-- [ ] [변환하기] 버튼 클릭 시 API를 호출한다
-- [ ] 처리 중 로딩 표시가 나타난다
-- [ ] 변환 결과가 화면에 출력된다
-- [ ] [복사하기] 버튼이 작동한다
+- [x] 텍스트 입력창이 있다
+- [x] 수신 대상 선택 버튼이 있다 (4종)
+- [x] [변환하기] 버튼 클릭 시 API를 호출한다
+- [x] 처리 중 로딩 표시가 나타난다
+- [x] 변환 결과가 화면에 출력된다
+- [x] [복사하기] 버튼이 작동한다
 
 ### 배포
 
@@ -116,7 +116,7 @@ AI도 사람도 "끝"의 기준이 명확해야 헤매지 않습니다. 기준 �
 |------|------|------|
 | 프론트엔드 | HTML5 / CSS3 / JavaScript (ES6+) | 프레임워크 없음 |
 | 백엔드 | Python 3.11+ / FastAPI / Uvicorn | |
-| AI 연동 | 최신 LangChain / langchain-upstage | |
+| AI 연동 | OpenAI SDK | Upstage API와 호환 |
 | AI 모델 | 최신 Upstage Solar-Pro | |
 | 환경 변수 | python-dotenv | `.env` 파일 관리 |
 | 버전 관리 | Git / GitHub | |
@@ -128,9 +128,9 @@ AI도 사람도 "끝"의 기준이 명확해야 헤매지 않습니다. 기준 �
 # Python 버전 확인 (3.11 이상)
 python --version
 
-# 패키지 설치
-pip install fastapi uvicorn langchain python-dotenv langchain-upstage
-
+# 패키지 설치 (최적화된 의존성)
+pip install fastapi uvicorn openai python-dotenv
+```
 # Git 설치 확인
 git --version
 ```
@@ -207,7 +207,7 @@ biztalk_gemini-cli/
 │   ├── routers/
 │   │   └── convert.py          # /api/convert 라우터
 │   ├── services/
-│   │   └── tone_converter.py   # LangChain + Solar-Pro 연동
+│   │   └── tone_converter.py   # OpenAI SDK + Solar-Pro 연동
 │   ├── prompts/
 │   │   └── templates.py        # 대상별 프롬프트 템플릿
 │   ├── models/
@@ -300,10 +300,10 @@ Content-Type: application/json
 
 1. `schemas.py` — 데이터 모델 정의(요청/응답 데이터 모델 정의)
 2. `templates.py` — 프롬프트 템플릿 작성(수신 대상별 프롬프트 템플릿 작성)
-3. `tone_converter.py` — 핵심 변환 로직 구현(LangChain + Solar-Pro 연동)
+3. `tone_converter.py` — 핵심 변환 로직 구현(OpenAI SDK + Solar-Pro 연동)
 4. `convert.py` — API 라우터 구현
 5. `main.py` — 메인 앱 설정(FastAPI 앱 + CORS 설정)
-6. 로컬 서버 실행 및 테스트 (`uvicorn main:app --reload`)
+6. 로컬 서버 실행 및 테스트 (`uvicorn backend.main:app --reload --port 8000`)
 
 **핵심 코드 구조 참고**
 
@@ -465,12 +465,10 @@ node_modules/
 ### requirements.txt
 
 ```
-fastapi
-uvicorn
-langchain
-langchain-upstage
-python-dotenv
-pydantic
+fastapi==0.115.13
+uvicorn==0.47.0
+openai==2.38.0
+python-dotenv==1.2.2
 ```
 
 ### 로컬 실행 명령어
